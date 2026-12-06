@@ -29,7 +29,15 @@
   #auto[aria-pressed="true"] { border-color:var(--ok); color:var(--ok); } #auto[aria-pressed="true"] .dot { background:var(--ok); animation:lat 2s infinite; }
   @keyframes lat { 50% { opacity:.35; } }
   .btn.sm { padding:.34rem .7rem; font-size:.84rem; }
+  .btn.bad { background:transparent; border-color:var(--bad); color:var(--bad); } .btn.bad:hover { background:rgba(238,93,99,.12); }
+  .edit label { display:block; } .edit label small { display:block; color:var(--mut); font-size:.76rem; margin-bottom:2px; } .edit textarea { min-height:4.2rem; resize:vertical; } .edit .acts { margin-top:.9rem; }
   input, select, textarea { background:var(--surf); border:1px solid var(--line2); border-radius:7px; padding:.55rem .7rem; width:100%; }
+  dialog#dlg-adel { border:1px solid var(--line2); border-radius:12px; background:var(--surf); color:var(--txt); padding:1.4rem; width:min(440px,92vw); }
+  dialog#dlg-adel::backdrop { background:rgba(0,0,0,.6); }
+  dialog#dlg-adel h3 { font-size:1.05rem; margin-bottom:.3rem; } dialog#dlg-adel p.s { color:var(--mut); font-size:.85rem; margin:0 0 .9rem; }
+  dialog#dlg-adel .g { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; } dialog#dlg-adel label small { display:block; color:var(--mut); font-size:.76rem; margin-bottom:2px; }
+  dialog#dlg-adel .res { margin:.9rem 0; padding:.7rem .85rem; border:1px dashed var(--line2); border-radius:8px; font-size:.88rem; min-height:3.2em; }
+  dialog#dlg-adel .acts { display:flex; gap:.6rem; justify-content:flex-end; flex-wrap:wrap; }
   input::placeholder { color:#596172; } input:focus, select:focus { outline:none; border-color:var(--neon); }
   select { appearance:none; -webkit-appearance:none; padding-right:1.9rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a93a3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .65rem center; }
 
@@ -186,7 +194,13 @@
     </section>
 
     <section id="t-servicios" hidden>
-      <p class="note">Este es el precio con el que el servidor cobra. Si lo cambias aquí, cámbialo también en <code>SERVICES</code> dentro del HTML del carrito para que coincida.</p>
+      <form class="row3" id="testi-form" style="margin-bottom:1.2rem">
+        <div><b>Testimonios conseguidos</b><br><small style="color:var(--mut)">El contador «x/50» de tu web</small></div>
+        <input id="testi-n" type="number" min="0" max="50" step="1" value="0" aria-label="Número de testimonios">
+        <span></span><span></span>
+        <button class="btn sm" type="submit">Guardar</button>
+      </form>
+      <p class="note">Los precios, «Desde» y «Activo» de aquí son los que usa tu web (catálogo, sección de oferta y carrito) y con los que el servidor cobra. Los cambios se ven al recargar la página. Si apagas «Activo», el servicio desaparece de la web.</p>
       <div class="list" id="servs"></div>
     </section>
 
@@ -203,6 +217,16 @@
     </section>
   </main>
 </div>
+<dialog id="dlg-adel">
+  <h3>Registrar adelanto y enviar comprobante</h3>
+  <p class="s" id="adel-sub"></p>
+  <div class="g">
+    <label><small>Porcentaje recibido (%)</small><input id="adel-pct" type="text" inputmode="decimal" placeholder="Ej. 40,1" autocomplete="off"></label>
+    <label><small>o valor recibido (COP)</small><input id="adel-monto" type="text" inputmode="numeric" placeholder="Ej. 200000" autocomplete="off"></label>
+  </div>
+  <div class="res" id="adel-res">Escribe el porcentaje o el valor. El otro se calcula solo.</div>
+  <div class="acts"><button class="btn ghost sm" type="button" id="adel-cancel">Cancelar</button><button class="btn gold sm" type="button" id="adel-send" disabled>Enviar comprobante al cliente</button></div>
+</dialog>
 <div id="toast" hidden></div>
 
 <script>
@@ -215,7 +239,7 @@
   /* ▲▲▲ ▲▲▲ */
 
   var $ = function (id) { return document.getElementById(id); };
-  var S = { sess: null, orders: [], servs: [], cups: [], open: {}, seen: null, tab: 'pedidos' };
+  var S = { sess: null, orders: [], servs: [], cups: [], open: {}, edit: {}, ajustes: {}, seen: null, tab: 'pedidos' };
   var nf = new Intl.NumberFormat('es-CO');
   var money = function (n) { return '$' + nf.format(n || 0); };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -259,13 +283,16 @@
     return Promise.all([
       api('GET', 'ordenes?select=*,orden_items(*)&order=creada_en.desc&limit=1000'),
       api('GET', 'servicios?select=*&order=nombre.asc'),
-      api('GET', 'cupones?select=*&order=codigo.asc')
+      api('GET', 'cupones?select=*&order=codigo.asc'),
+      api('GET', 'ajustes?select=*').catch(function () { return null; })   // si aún no corriste panel-v4.sql, el resto del panel sigue funcionando
     ]).then(function (r) {
       var nuevos = 0, prev = S.seen;
       S.orders = r[0] || []; S.servs = r[1] || []; S.cups = r[2] || [];
+      S.ajustes = {}; (r[3] || []).forEach(function (a) { S.ajustes[a.clave] = a.valor; });
       if (prev) S.orders.forEach(function (o) { if (!prev[o.id]) nuevos++; });
       S.seen = {}; S.orders.forEach(function (o) { S.seen[o.id] = 1; });
       if (nuevos && silent) toast(nuevos === 1 ? 'Llegó 1 pedido nuevo' : 'Llegaron ' + nuevos + ' pedidos nuevos');
+      if (silent && Object.keys(S.edit).length) return;   // editando: no repintar para no borrar lo que escribes
       render();
     }).catch(function (e) {
       if (e.message === 'Sesión vencida') return;
@@ -300,7 +327,11 @@
     return c;
   }
 
-  function render() { stats(); pedidos(); activados(); servicios(); cupones(); }
+  function ajustes() {
+    var n = $('testi-n'); if (!n || document.activeElement === n) return;
+    if (S.ajustes.testimonios != null) n.value = S.ajustes.testimonios;
+  }
+  function render() { stats(); pedidos(); activados(); servicios(); cupones(); ajustes(); }
 
   function stats() {
     var pend = 0, pag = 0, ventas = 0, hoy = 0, act = 0, porv = 0, hoyStr = new Date().toDateString();
@@ -335,6 +366,19 @@
       (c ? '<span class="tag ' + c.cls + '">' + esc(c.txt) + '</span>' : '');
   }
 
+  function formEdit(o) {
+    return '<form class="edit" data-edit="' + esc(o.id) + '" novalidate><div class="grid2">' +
+      '<label><small>Cliente</small><input name="nombre" value="' + esc(o.cliente_nombre) + '" maxlength="120" required></label>' +
+      '<label><small>Correo (a este llega el recibo)</small><input name="email" type="email" value="' + esc(o.cliente_email) + '" maxlength="160" required></label>' +
+      '<label><small>WhatsApp</small><input name="tel" value="' + esc(o.cliente_telefono) + '" maxlength="30" required></label>' +
+      '<label><small>Detalles del cliente</small><textarea name="detalles" maxlength="2000">' + esc(o.detalles || '') + '</textarea></label>' +
+      '<label><small>Notas</small><textarea name="notas" maxlength="1000">' + esc(o.notas || '') + '</textarea></label>' +
+      '<label><small>Descuento (COP) · subtotal ' + money(o.subtotal_cop) + '</small><input name="descuento" inputmode="numeric" value="' + (o.descuento_cop || 0) + '" data-sub="' + (o.subtotal_cop || 0) + '"></label>' +
+      '<label><small>Total a pagar (COP) · lo que verá el cliente en recibos</small><input name="total" inputmode="numeric" value="' + (o.total_cop || 0) + '"></label>' +
+      '<label class="chk"><input type="checkbox" name="final"' + (o.es_estimado ? '' : ' checked') + '> Es el precio final (quita «estimado»)</label></div>' +
+      '<div class="acts"><button class="btn sm" type="submit">Guardar cambios</button><button class="btn ghost sm" type="button" data-act="cancelar-edit" data-id="' + esc(o.id) + '">Cancelar</button></div></form>';
+  }
+
   function card(o) {
     var abierto = !!S.open[o.id], c = cuenta(o);
     var items = (o.orden_items || []).map(function (i) {
@@ -351,14 +395,14 @@
       '<div class="ord-main"><div class="l1"><span class="ref">' + esc(o.referencia) + '</span><span class="tag ' + esc(o.estado) + '">' + esc(o.estado) + '</span></div>' +
       '<div class="l2">' + esc(o.cliente_nombre) + ' · ' + esc(o.cliente_email) + '</div><div class="chips">' + chips(o) + '</div></div>' +
       '<div class="ord-side"><b>' + money(o.total_cop) + (o.es_estimado ? '*' : '') + '</b><small>' + fecha(o.creada_en) + '</small></div></div>' +
-      (abierto ? '<div class="ord-b">' + bloqueCuenta + '<div class="grid2">' +
+      (abierto ? '<div class="ord-b">' + bloqueCuenta + (S.edit[o.id] ? formEdit(o) : '') + '<div class="grid2"' + (S.edit[o.id] ? ' hidden' : '') + '>' +
         '<div class="kv"><small>Cliente</small><div>' + esc(o.cliente_nombre) + '</div></div>' +
         '<div class="kv"><small>Correo</small><div><a href="mailto:' + esc(o.cliente_email) + '">' + esc(o.cliente_email) + '</a></div></div>' +
         '<div class="kv"><small>WhatsApp</small><div><a href="' + esc(waUrl(o)) + '" target="_blank" rel="noopener noreferrer">' + esc(o.cliente_telefono) + ' ↗</a></div></div>' +
         '<div class="kv"><small>Cupón</small><div>' + esc(o.cupon || '—') + '</div></div>' +
         '<div class="kv"><small>Detalles del cliente</small><div>' + esc(o.detalles || '—') + '</div></div>' +
         '<div class="kv"><small>Notas</small><div>' + esc(o.notas || '—') + '</div></div>' +
-        '<div class="kv"><small>Adelanto 50 %</small><div>' + (o.adelanto_ok ? 'Recibido' : 'No registrado') + '</div></div>' +
+        '<div class="kv"><small>Adelanto</small><div>' + (o.adelanto_cop ? pctFmt(o.adelanto_pct) + ' · ' + money(o.adelanto_cop) + ' · saldo ' + money(Math.max(0, (o.total_cop || 0) - o.adelanto_cop)) + (o.adelanto_enviado_en ? ' <small style="color:var(--mut)">(comprobante enviado ' + fecha(o.adelanto_enviado_en) + ')</small>' : '') : (o.adelanto_ok ? 'Recibido' : 'No registrado')) + '</div></div>' +
         '<div class="kv"><small>Recibo enviado</small><div>' + (o.recibo_enviado_en ? fecha(o.recibo_enviado_en) : 'No') + '</div></div></div>' +
         '<table><thead><tr><th>Servicio</th><th class="n">Cant.</th><th class="n">Unitario</th><th class="n">Subtotal</th></tr></thead><tbody>' + items +
         '<tr><td colspan="3" class="n">Subtotal</td><td class="n">' + money(o.subtotal_cop) + '</td></tr>' +
@@ -372,9 +416,12 @@
         (!o.activado_en ? '<button class="btn gold sm" data-act="activar" data-id="' + esc(o.id) + '" data-mitad="' + mitad + '">Activar trabajo (31 días)</button>' : '') +
         (o.activado_en && !o.entregado_en ? '<button class="btn ok sm" data-act="entregar" data-id="' + esc(o.id) + '">Marcar entregado</button><button class="btn ghost sm" data-act="desactivar" data-id="' + esc(o.id) + '">Desactivar</button>' : '') +
         (o.entregado_en ? '<button class="btn ghost sm" data-act="reabrir" data-id="' + esc(o.id) + '">Reabrir</button>' : '') +
+        (o.estado !== 'pagada' && o.estado !== 'cancelada' ? '<button class="btn gold sm" data-act="adelanto" data-id="' + esc(o.id) + '">' + (o.adelanto_cop ? 'Editar adelanto / reenviar comprobante' : 'Registrar adelanto y enviar comprobante') + '</button>' : '') +
+        (!S.edit[o.id] ? '<button class="btn ghost sm" data-act="editar" data-id="' + esc(o.id) + '">Editar datos</button>' : '') +
         (o.estado !== 'pagada' ? '<button class="btn ok sm" data-estado="pagada" data-id="' + esc(o.id) + '">Marcar pagada (envía recibo)</button>' : '') +
         (o.estado !== 'pendiente' ? '<button class="btn ghost sm" data-estado="pendiente" data-id="' + esc(o.id) + '">Volver a pendiente</button>' : '') +
         (o.estado === 'pendiente' ? '<button class="btn ghost sm" data-estado="cancelada" data-id="' + esc(o.id) + '">Cancelar</button>' : '') +
+        '<button class="btn bad sm" data-act="eliminar" data-id="' + esc(o.id) + '">Eliminar pedido</button>' +
         '</div></div>' : '') + '</article>';
   }
 
@@ -417,6 +464,45 @@
     }).join('') || '<div class="empty">Sin cupones.</div>';
   }
 
+  /* ---------- Adelanto: comprobante al cliente ---------- */
+  function pctFmt(p) { return (Math.round((Number(p) || 0) * 100) / 100).toString().replace('.', ',') + ' %'; }
+  function num(v) { v = String(v || '').trim().replace(/[$\s]/g, ''); if (!v) return NaN; if (/,\d{1,2}$/.test(v) && !/\.\d{1,2}$/.test(v)) v = v.replace(/\./g, '').replace(',', '.'); else v = v.replace(/[.,](?=\d{3}(\D|$))/g, ''); return parseFloat(v); }
+  var ADEL = null;
+  function adelCalc(src) {
+    var o = ADEL, tot = o.total_cop || 0, p = num($('adel-pct').value), m = num($('adel-monto').value), res = $('adel-res'), btn = $('adel-send');
+    if (src === 'pct') { if (isFinite(p) && p > 0) { m = Math.round(tot * p / 100); $('adel-monto').value = m; } else $('adel-monto').value = ''; }
+    else { if (isFinite(m) && m > 0) { p = Math.round(m / tot * 10000) / 100; $('adel-pct').value = String(p).replace('.', ','); } else $('adel-pct').value = ''; }
+    p = num($('adel-pct').value); m = num($('adel-monto').value);
+    if (!(m > 0) || !(p > 0)) { res.textContent = 'Escribe el porcentaje o el valor. El otro se calcula solo.'; btn.disabled = true; return; }
+    if (m >= tot) { res.textContent = 'El adelanto no puede ser igual o mayor al total (' + money(tot) + '). Para pago completo usa «Marcar pagada».'; btn.disabled = true; return; }
+    res.innerHTML = 'El cliente verá: <b>adelanto de ' + pctFmt(p) + ' por ' + money(m) + ' COP</b>.<br>Saldo pendiente: <b>' + money(tot - m) + ' COP</b>';
+    btn.disabled = false;
+  }
+  function abrirAdelanto(o) {
+    ADEL = o;
+    $('adel-sub').textContent = o.referencia + ' · ' + o.cliente_nombre + ' · total ' + money(o.total_cop) + ' COP · se enviará a ' + o.cliente_email;
+    $('adel-pct').value = o.adelanto_pct ? String(o.adelanto_pct).replace('.', ',') : '50'; $('adel-monto').value = '';
+    adelCalc('pct'); $('dlg-adel').showModal(); $('adel-pct').select();
+  }
+  function enviarAdelanto(retried) {
+    var o = ADEL, btn = $('adel-send'), m = num($('adel-monto').value);
+    btn.disabled = true; btn.textContent = 'Enviando…';
+    fetch(SUPABASE_URL + '/functions/v1/correo-cliente', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + S.sess.access, 'Content-Type': 'application/json' }, body: JSON.stringify({ referencia: o.referencia, monto: m }) })
+      .then(function (r) {
+        if (r.status === 401 && !retried) return refresh().then(function () { return enviarAdelanto(true); });
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.ok) throw new Error(j.error || 'No se pudo enviar (' + r.status + ')');
+          $('dlg-adel').close(); toast('Comprobante enviado: ' + pctFmt(j.pct) + ' · ' + money(j.monto)); return loadAll();
+        });
+      })
+      .catch(function (er) { toast(er.message, true); })
+      .then(function () { btn.textContent = 'Enviar comprobante al cliente'; adelCalc('monto'); });
+  }
+  $('adel-pct').addEventListener('input', function () { adelCalc('pct'); });
+  $('adel-monto').addEventListener('input', function () { adelCalc('monto'); });
+  $('adel-cancel').addEventListener('click', function () { $('dlg-adel').close(); });
+  $('adel-send').addEventListener('click', function () { enviarAdelanto(false); });
+
   /* ---------- Eventos ---------- */
   function patchOrden(id, fields, msg) {
     return api('PATCH', 'ordenes?id=eq.' + encodeURIComponent(id), fields).then(function (r) {
@@ -443,6 +529,19 @@
       if (act === 'entregar') { if (!confirm('¿Marcar ' + o.referencia + ' como ENTREGADO? Se detiene el contador.')) return; return patchOrden(id, { entregado_en: new Date().toISOString() }, 'Marcado como entregado'); }
       if (act === 'desactivar') { if (!confirm('¿Desactivar ' + o.referencia + '? Se borra el contador (vuelve a «no activado»).')) return; return patchOrden(id, { activado_en: null, adelanto_ok: false, entregado_en: null }, 'Desactivado'); }
       if (act === 'reabrir') return patchOrden(id, { entregado_en: null }, 'Reabierto: el contador sigue corriendo');
+      if (act === 'adelanto') { return abrirAdelanto(o); }
+      if (act === 'editar') { S.edit[id] = true; S.open[id] = true; pedidos(); activados(); return; }
+      if (act === 'cancelar-edit') { delete S.edit[id]; pedidos(); activados(); return; }
+      if (act === 'eliminar') {
+        var aviso = 'ELIMINAR el pedido ' + o.referencia + ' de ' + o.cliente_nombre + '.\n\nSe borra el pedido y sus servicios para siempre. No se puede deshacer' + (o.estado === 'pagada' ? ' (¡está PAGADO!)' : '') + '.\n\nPara confirmar, escribe la referencia exacta:';
+        var typed = prompt(aviso);
+        if (typed === null) return;
+        if (String(typed).trim().toUpperCase() !== String(o.referencia).toUpperCase()) { toast('La referencia no coincide. No se eliminó nada.', true); return; }
+        return api('DELETE', 'ordenes?id=eq.' + encodeURIComponent(id)).then(function (rows) {
+          if (!rows || !rows.length) throw new Error('No se pudo eliminar. ¿Corriste panel-v3.sql en Supabase?');
+          delete S.open[id]; delete S.edit[id]; toast('Pedido ' + o.referencia + ' eliminado'); return loadAll();
+        }).catch(function (er) { toast(er.message, true); });
+      }
     }
     var b = e.target.closest('[data-estado]');
     if (b) {
@@ -453,10 +552,36 @@
       return patchOrden(id2, { estado: est }, est === 'pagada' ? 'Marcada como pagada. El recibo sale en unos segundos.' : 'Estado actualizado').then(function () { b.disabled = false; });
     }
     var h = e.target.closest('[data-toggle]');
-    if (h) { var k = h.dataset.toggle; S.open[k] = !S.open[k]; pedidos(); activados(); }
+    if (h) { var k = h.dataset.toggle; S.open[k] = !S.open[k]; if (!S.open[k]) delete S.edit[k]; pedidos(); activados(); }
   }
   $('orders').addEventListener('click', onOrdenClick);
   $('activs').addEventListener('click', onOrdenClick);
+  function onEditSubmit(e) {
+    var f = e.target.closest('form[data-edit]'); if (!f) return;
+    e.preventDefault();
+    var id = f.dataset.edit, v = function (n) { return f.elements[n].value.trim(); };
+    var nombre = v('nombre'), email = v('email'), tel = v('tel');
+    if (!nombre) return toast('El nombre no puede quedar vacío.', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast('Escribe un correo válido.', true);
+    if (tel.replace(/\D/g, '').length < 7) return toast('Escribe un WhatsApp válido.', true);
+    var desc = Math.round(num(v('descuento')) || 0), tot = Math.round(num(v('total')));
+    if (!(tot >= 0)) return toast('Escribe el total a pagar (solo números).', true);
+    if (!(desc >= 0)) return toast('El descuento no puede ser negativo.', true);
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    api('PATCH', 'ordenes?id=eq.' + encodeURIComponent(id), { cliente_nombre: nombre, cliente_email: email, cliente_telefono: tel, detalles: v('detalles') || null, notas: v('notas') || null, descuento_cop: desc, total_cop: tot, es_estimado: !f.elements.final.checked })
+      .then(function (rows) {
+        if (!rows || !rows.length) throw new Error('No se pudo guardar los cambios.');
+        delete S.edit[id]; toast('Datos del pedido guardados'); return loadAll();
+      }).catch(function (er) { btn.disabled = false; toast(er.message, true); });
+  }
+  function onEditInput(e) {
+    var i = e.target; if (i.name !== 'descuento' || !i.form || !i.form.dataset.edit) return;
+    var d = Math.round(num(i.value) || 0), sub = parseInt(i.dataset.sub, 10) || 0; i.form.elements.total.value = Math.max(0, sub - d);
+  }
+  $('orders').addEventListener('input', onEditInput);
+  $('activs').addEventListener('input', onEditInput);
+  $('orders').addEventListener('submit', onEditSubmit);
+  $('activs').addEventListener('submit', onEditSubmit);
   $('q').addEventListener('input', function () { pedidos(); activados(); });
   $('f-estado').addEventListener('change', function () { pedidos(); activados(); });
   $('f-tipo').addEventListener('change', function () { pedidos(); activados(); });
@@ -465,6 +590,15 @@
     e.preventDefault(); var f = e.target, id = f.dataset.serv;
     api('PATCH', 'servicios?id=eq.' + encodeURIComponent(id), { precio_cop: parseInt(f.precio.value, 10) || 0, precio_desde: f.desde.checked, activo: f.activo.checked })
       .then(function () { toast('Servicio guardado'); loadAll(); }).catch(function (er) { toast(er.message, true); });
+  });
+  $('testi-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = parseInt($('testi-n').value, 10);
+    if (!isFinite(n) || n < 0 || n > 50) return toast('Escribe un número entre 0 y 50.', true);
+    api('PATCH', 'ajustes?clave=eq.testimonios', { valor: String(n), actualizado_en: new Date().toISOString() }).then(function (rows) {
+      if (!rows || !rows.length) throw new Error('No se pudo guardar. ¿Corriste panel-v4.sql en Supabase?');
+      toast('Testimonios: ' + n + '/50. Tu web lo mostrará al recargar.'); return loadAll();
+    }).catch(function (er) { toast(er.message, true); });
   });
   $('cups').addEventListener('submit', function (e) {
     e.preventDefault(); var f = e.target, cod = f.dataset.cup;
