@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Panel · AS Freelance</title>
 <link rel="icon" href="https://asfreelance.pro/img/logo_as_freelance.png">
+<script>try{var _t=localStorage.getItem("asf_theme");document.documentElement.setAttribute("data-theme",_t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <style>
   :root {
     --bg:#0c0d10; --surf:#121419; --surf2:#171a21; --line:#232731; --line2:#303644;
@@ -13,6 +14,14 @@
     --neon:#3de1ff; --gold:#f2b93b; --green:#35e07a; --white:#ffffff; --red:#ff4d55; --violet:#b08cff;
     --ok:#3ccf7b; --warn:#e8b13a; --bad:#ee5d63;
   }
+  :root[data-theme="light"] {
+    --bg:#f2f4f8; --surf:#ffffff; --surf2:#f6f8fc; --line:#e4e8f0; --line2:#cdd5e2;
+    --txt:#141a26; --mut:#667085; --link:#1c5fd1;
+    --neon:#0b8db0; --gold:#b4730c; --green:#128a50; --white:#cfd6e3; --red:#d12e3a; --violet:#7547d1;
+    --ok:#0f8f57; --warn:#b4730c; --bad:#d12e3a; --toast:#ffffff; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+    color-scheme:light;
+  }
+  :root[data-theme="dark"] { --toast:#1b1f28; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 22px rgba(0,0,0,.28); color-scheme:dark; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--txt); font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; font-variant-numeric:tabular-nums; }
   h1,h2,h3 { margin:0; font-weight:600; } a { color:var(--link); text-decoration:none; } a:hover { text-decoration:underline; }
@@ -128,9 +137,48 @@
   h3.sec { margin:1.4rem 0 .5rem; color:var(--mut); font-size:.82rem; font-weight:500; }
   #cup-new { border:1px solid var(--line); border-radius:10px; background:var(--surf); margin-bottom:.8rem; }
 
-  #toast { position:fixed; left:50%; bottom:1.3rem; transform:translateX(-50%); background:#1b1f28; border:1px solid var(--line2); border-left:3px solid var(--neon); padding:.6rem 1rem; border-radius:7px; z-index:20; max-width:92vw; }
+  #toast { position:fixed; left:50%; bottom:1.3rem; transform:translateX(-50%); background:var(--toast); color:var(--txt); box-shadow:var(--shadow); border:1px solid var(--line2); border-left:3px solid var(--neon); padding:.6rem 1rem; border-radius:7px; z-index:20; max-width:92vw; }
   #toast.bad { border-left-color:var(--bad); }
 
+  /* ===== Mejoras visuales, tema y formularios con «Guardar» solo si cambió ===== */
+  body { transition:background .25s, color .25s; }
+  header.top { background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .stats, .list, #cup-new, .help, .cbox { box-shadow:var(--shadow); }
+  .stats { border-radius:14px; } .list { border-radius:14px; } .stat b { letter-spacing:-.01em; }
+  .btn { border-radius:9px; transition:background .15s, border-color .15s, transform .1s; } .btn:active { transform:translateY(1px); }
+  .tab { padding:.6rem .15rem; } .tab[aria-selected="true"] { color:var(--txt); font-weight:600; }
+  .ord-h { transition:background .15s; }
+  :root[data-theme="light"] .seg button.on { color:#fff; }
+  :root[data-theme="light"] select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+  :root[data-theme="light"] .sq.c-blanco { border:1px solid var(--line2); }
+  .btn.icon { padding:.34rem .55rem; } .btn.icon svg { width:1.05em; height:1.05em; }
+  .help { border:1px solid var(--line); border-radius:12px; background:var(--surf); margin:0 0 .9rem; padding:.2rem 1rem; }
+  .help summary { cursor:pointer; padding:.6rem 0; font-weight:600; list-style:none; } .help summary::-webkit-details-marker { display:none; }
+  .help summary::before { content:"▸ "; color:var(--mut); } .help[open] summary::before { content:"▾ "; }
+  .help dl { margin:0 0 .6rem; display:grid; gap:.55rem; } .help dt { font-weight:600; } .help dd { margin:0; color:var(--mut); font-size:.88rem; }
+  .help b { color:var(--txt); }
+  form[data-serv], form[data-cup], #testi-form { position:relative; }
+  form[data-serv].dirty, form[data-cup].dirty, #testi-form.dirty { background:color-mix(in srgb, var(--gold) 9%, transparent); box-shadow:inset 3px 0 0 var(--gold); }
+  .save { display:none; } form.dirty .save { display:inline-flex; }
+  .nochg { color:var(--mut); font-size:.78rem; text-align:right; opacity:.7; } form.dirty .nochg { display:none; }
+  .prev { display:block; color:var(--mut); font-size:.76rem; margin-top:1px; } .prev b { color:var(--txt); font-weight:600; }
+  .row3.serv { grid-template-columns:1.4fr 1fr .8fr .8fr 92px; }
+  .cbox { border:1px solid var(--line); border-radius:12px; background:var(--surf); padding:1rem; margin-bottom:.9rem; }
+  .cgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.7rem .9rem; align-items:end; }
+  .cgrid label small { display:block; color:var(--mut); font-size:.76rem; margin-bottom:2px; }
+  .inf-f { display:none; } form.is-inf .inf-f { display:block; }
+  .inf-box { grid-column:1/-1; display:none; border-top:1px dashed var(--line2); padding-top:.8rem; margin-top:.2rem; } form.is-inf .inf-box { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:.7rem .9rem; }
+  .cprev { grid-column:1/-1; color:var(--mut); font-size:.84rem; } .cprev b { color:var(--txt); }
+  .crow { padding:.85rem 1rem; display:grid; gap:.7rem; } .crow .top { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+  .crow .code { font-weight:700; font-size:1rem; letter-spacing:.02em; } .crow .stline { color:var(--mut); font-size:.82rem; display:flex; gap:1rem; flex-wrap:wrap; }
+  .pill { font-size:.74rem; font-weight:600; padding:.12rem .55rem; border-radius:99px; border:1px solid var(--line2); color:var(--mut); }
+  .pill.inf { color:var(--violet); border-color:var(--violet); } .pill.off { color:var(--bad); border-color:var(--bad); }
+  .com-por-pagar { color:var(--gold); } .com-confirmar { color:var(--mut); } .com-pagada { color:var(--ok); }
+  .irow { display:grid; grid-template-columns:1.3fr repeat(3,1fr) auto; gap:.6rem; align-items:center; padding:.7rem 1rem; }
+  .irow small { display:block; color:var(--mut); font-size:.74rem; }
+  details.idet { padding:0 1rem .7rem; } details.idet summary { cursor:pointer; color:var(--link); font-size:.82rem; padding:.2rem 0; }
+  details.idet table { margin-top:.4rem; font-size:.84rem; }
+  @media (max-width:760px) { .row3.serv { grid-template-columns:1fr 1fr; } .irow { grid-template-columns:1fr 1fr; } }
   @media (max-width:640px) {
     main { padding:1rem .8rem 4rem; } header.top { padding:.55rem .8rem; }
     .stat { flex:1 1 45%; border-bottom:1px solid var(--line); } .stat b { font-size:1.25rem; }
@@ -160,6 +208,8 @@
     <div class="brand"><span class="logo"><img src="https://asfreelance.pro/img/logo_as_freelance.png" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"><em>ASF</em></span><div>AS<span class="a">FREELANCE</span><small>Panel</small></div></div>
     <span class="sp"></span>
     <span class="who" id="who"></span>
+    <button class="btn ghost sm" id="meet" type="button" title="Copia el enlace de tu agenda para enviárselo al cliente">Copiar enlace de reunión</button>
+    <button class="btn ghost sm icon" id="theme" type="button" aria-label="Cambiar entre modo día y noche" title="Modo día / noche"></button>
     <button class="btn ghost sm" id="auto" type="button" aria-pressed="true" title="Actualiza la lista sola cada 30 segundos"><span class="dot"></span>Actualizar cada 30 s</button>
     <button class="btn ghost sm" id="refresh" type="button">Actualizar</button>
     <button class="btn ghost sm" id="logout" type="button">Salir</button>
@@ -170,7 +220,7 @@
       <button class="tab" role="tab" data-tab="pedidos" aria-selected="true">Pedidos</button>
       <button class="tab" role="tab" data-tab="activados" aria-selected="false">Activados</button>
       <button class="tab" role="tab" data-tab="servicios" aria-selected="false">Servicios y precios</button>
-      <button class="tab" role="tab" data-tab="cupones" aria-selected="false">Cupones</button>
+      <button class="tab" role="tab" data-tab="cupones" aria-selected="false">Códigos de descuento<span id="n-com" class="pill" style="margin-left:.45rem" hidden></span></button>
     </div>
 
     <section id="t-pedidos">
@@ -194,26 +244,51 @@
     </section>
 
     <section id="t-servicios" hidden>
-      <form class="row3" id="testi-form" style="margin-bottom:1.2rem">
+      <form class="row3 serv" id="testi-form" style="margin-bottom:1.2rem">
         <div><b>Testimonios conseguidos</b><br><small style="color:var(--mut)">El contador «x/50» de tu web</small></div>
-        <input id="testi-n" type="number" min="0" max="50" step="1" value="0" aria-label="Número de testimonios">
+        <input id="testi-n" name="n" type="number" min="0" max="50" step="1" value="0" aria-label="Número de testimonios">
         <span></span><span></span>
-        <button class="btn sm" type="submit">Guardar</button>
+        <span class="nochg">Sin cambios</span><button class="btn sm save" type="submit">Guardar</button>
       </form>
+      <details class="help"><summary>¿Qué significan «Desde» y «Activo»?</summary>
+        <dl>
+          <dt>«Desde» (precio base)</dt>
+          <dd>Marcado: tu web muestra <b>«Desde $50.000»</b> y el pedido queda como <b>estimado</b>, porque el valor final depende de lo que pida el cliente (es un precio base, no el definitivo). Desmarcado: es un <b>precio fijo</b> y se muestra tal cual, sin «Desde». Úsalo en servicios con precio cerrado (logos, pósters, banners).</dd>
+          <dt>«Activo» (visible y vendible)</dt>
+          <dd>Marcado: el servicio aparece en tu catálogo y se puede comprar. Apagado: <b>desaparece de la web y del carrito</b> y el servidor no acepta pedidos de ese servicio. No se borra nada: lo vuelves a activar cuando quieras. Sirve para pausar un servicio.</dd>
+          <dt>Cómo guardar</dt>
+          <dd>Cuando cambias algo en una fila, esa fila se resalta y aparece su botón <b>Guardar</b>. Las filas sin cambios muestran «Sin cambios». La lista no se actualiza sola mientras tengas algo sin guardar.</dd>
+        </dl></details>
       <p class="note">Los precios, «Desde» y «Activo» de aquí son los que usa tu web (catálogo, sección de oferta y carrito) y con los que el servidor cobra. Los cambios se ven al recargar la página. Si apagas «Activo», el servicio desaparece de la web.</p>
       <div class="list" id="servs"></div>
     </section>
 
     <section id="t-cupones" hidden>
-      <p class="note">Porcentaje: 15 es 15 %. Monto: en pesos COP. El código se guarda en mayúsculas.</p>
-      <form class="row3" id="cup-new" style="margin-bottom:.8rem">
-        <input id="c-cod" placeholder="CÓDIGO" required>
-        <select id="c-tipo"><option value="porcentaje">Porcentaje</option><option value="monto">Monto COP</option></select>
-        <input id="c-val" type="number" min="1" step="any" placeholder="Valor" required>
-        <input id="c-max" type="number" min="1" placeholder="Usos máx.">
-        <button class="btn" type="submit">Crear</button>
+      <div class="stats" id="com-stats"></div>
+      <p class="note">Crea códigos de descuento para tus clientes. Si el código es de un <b>influencer</b>, guarda su nombre y cuánto le pagas de comisión (un porcentaje de lo que paga el cliente, o un valor fijo por pedido). La comisión de cada pedido queda calculada al momento de la compra y aparece como <b>por confirmar</b> hasta que el cliente pague, luego <b>por pagar</b> y por último <b>pagada</b>. Cambiar una comisión aquí solo afecta los pedidos nuevos.</p>
+      <form class="cbox" id="cup-new" data-orig="" novalidate>
+        <div class="cgrid">
+          <label><small>Código de descuento</small><input id="c-cod" placeholder="EJ. MARIA10" maxlength="30" required></label>
+          <label><small>Tipo de descuento</small><select id="c-tipo"><option value="porcentaje">Porcentaje (%)</option><option value="monto">Valor fijo (COP)</option></select></label>
+          <label><small id="c-val-l">Descuento (%)</small><input id="c-val" inputmode="decimal" placeholder="Ej. 10" required></label>
+          <label><small>Usos máximos (opcional)</small><input id="c-max" inputmode="numeric" placeholder="Sin límite"></label>
+          <label><small>Vence (opcional)</small><input id="c-vence" type="date"></label>
+          <label class="chk" style="padding-bottom:.55rem"><input type="checkbox" id="c-inf"> Es un código con influencer</label>
+          <div class="inf-box">
+            <label><small>Nombre del influencer</small><input id="c-inf-n" maxlength="80" placeholder="Nombre"></label>
+            <label><small>Contacto (WhatsApp / @usuario)</small><input id="c-inf-c" maxlength="80" placeholder="Opcional"></label>
+            <label><small>Su comisión es</small><select id="c-ct"><option value="porcentaje">Porcentaje de lo que paga el cliente</option><option value="monto">Valor fijo por pedido (COP)</option></select></label>
+            <label><small id="c-cv-l">Comisión (%)</small><input id="c-cv" inputmode="decimal" placeholder="Ej. 10"></label>
+            <label style="grid-column:1/-1"><small>Notas (opcional)</small><input id="c-notas" maxlength="200" placeholder="Acuerdo, red social, fecha…"></label>
+          </div>
+          <div class="cprev" id="c-prev"></div>
+        </div>
+        <div class="acts" style="margin-top:.9rem"><button class="btn" type="submit">Crear código</button></div>
       </form>
+      <h3 class="sec">Códigos creados</h3>
       <div class="list" id="cups"></div>
+      <h3 class="sec">Comisiones por influencer</h3>
+      <div class="list" id="infs"></div>
     </section>
   </main>
 </div>
@@ -292,7 +367,7 @@
       if (prev) S.orders.forEach(function (o) { if (!prev[o.id]) nuevos++; });
       S.seen = {}; S.orders.forEach(function (o) { S.seen[o.id] = 1; });
       if (nuevos && silent) toast(nuevos === 1 ? 'Llegó 1 pedido nuevo' : 'Llegaron ' + nuevos + ' pedidos nuevos');
-      if (silent && Object.keys(S.edit).length) return;   // editando: no repintar para no borrar lo que escribes
+      if (silent && (Object.keys(S.edit).length || document.querySelector('form.dirty'))) return;   // editando: no repintar para no borrar lo que escribes
       render();
     }).catch(function (e) {
       if (e.message === 'Sesión vencida') return;
@@ -331,10 +406,33 @@
     var n = $('testi-n'); if (!n || document.activeElement === n) return;
     if (S.ajustes.testimonios != null) n.value = S.ajustes.testimonios;
   }
-  function render() { stats(); pedidos(); activados(); servicios(); cupones(); ajustes(); }
+  function render() { stats(); pedidos(); activados(); servicios(); cupones(); ajustes(); markClean(document); }
+
+  /* ---------- «Guardar» solo en la fila que cambió ---------- */
+  function sig(f) { return Array.prototype.filter.call(f.elements, function (e) { return e.name; }).map(function (e) { return e.type === 'checkbox' ? (e.checked ? 1 : 0) : e.value; }).join('|'); }
+  function markClean(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('form[data-serv], form[data-cup], #testi-form'), function (f) { f.dataset.orig = sig(f); f.classList.remove('dirty'); });
+  }
+  function onDirty(e) { var f = e.target.form; if (!f || f.dataset.orig == null || !f.matches('form[data-serv], form[data-cup], #testi-form')) return; f.classList.toggle('dirty', sig(f) !== f.dataset.orig); }
+  ['servs', 'cups', 'testi-form'].forEach(function (id) { $(id).addEventListener('input', onDirty); $(id).addEventListener('change', onDirty); });
+
+  /* ---------- Comisiones de influencers ---------- */
+  function comEstado(o) {
+    if (!o.cupon || !(o.comision_cop > 0)) return null;
+    if (o.estado === 'cancelada' || o.estado === 'rechazada') return 'anulada';
+    if (o.comision_pagada_en) return 'pagada';
+    return o.estado === 'pagada' ? 'por pagar' : 'por confirmar';
+  }
+  function comSum(list) {
+    var t = { 'por confirmar': 0, 'por pagar': 0, 'pagada': 0, n: 0, ped: 0 };
+    list.forEach(function (o) { var e = comEstado(o); if (!e || e === 'anulada') return; t[e] += o.comision_cop; t.ped++; });
+    return t;
+  }
+  function comTxt(c) { return c.comision_tipo === 'monto' ? money(c.comision_valor) + ' por pedido' : pctFmt(c.comision_valor) + ' de lo que paga el cliente'; }
+  function descTxt(c) { return c.tipo === 'porcentaje' ? pctFmt(c.valor) : money(c.valor); }
 
   function stats() {
-    var pend = 0, pag = 0, ventas = 0, hoy = 0, act = 0, porv = 0, hoyStr = new Date().toDateString();
+    var pend = 0, pag = 0, ventas = 0, hoy = 0, act = 0, porv = 0, hoyStr = new Date().toDateString(), comp = comSum(S.orders)['por pagar'];
     S.orders.forEach(function (o) {
       if (o.estado === 'pendiente') pend++;
       if (o.estado === 'pagada') { pag++; ventas += o.total_cop || 0; }
@@ -346,7 +444,7 @@
     $('stats').innerHTML =
       st(pend ? 'hot' : '', pend, 'Pendientes por cobrar') + st('', act, 'Trabajos activados') +
       st(porv ? 'hot' : '', porv, 'Vencen en 7 días o menos') + st('', pag, 'Pagados') +
-      st('', money(ventas), 'Total pagado (COP)') + st('', hoy, 'Pedidos de hoy');
+      st('', money(ventas), 'Total pagado (COP)') + st('', hoy, 'Pedidos de hoy') + (comp > 0 ? st('hot', money(comp), 'Comisiones por pagar') : '');
     document.title = (pend ? '(' + pend + ') ' : '') + 'Panel · AS Freelance';
   }
 
@@ -399,7 +497,8 @@
         '<div class="kv"><small>Cliente</small><div>' + esc(o.cliente_nombre) + '</div></div>' +
         '<div class="kv"><small>Correo</small><div><a href="mailto:' + esc(o.cliente_email) + '">' + esc(o.cliente_email) + '</a></div></div>' +
         '<div class="kv"><small>WhatsApp</small><div><a href="' + esc(waUrl(o)) + '" target="_blank" rel="noopener noreferrer">' + esc(o.cliente_telefono) + ' ↗</a></div></div>' +
-        '<div class="kv"><small>Cupón</small><div>' + esc(o.cupon || '—') + '</div></div>' +
+        '<div class="kv"><small>Código de descuento</small><div>' + esc(o.cupon || '—') + '</div></div>' +
+        (comEstado(o) ? '<div class="kv"><small>Comisión de influencer' + (o.influencer ? ' · ' + esc(o.influencer) : '') + '</small><div>' + money(o.comision_cop) + ' · <span class="com-' + comEstado(o).replace(' ', '-') + '">' + comEstado(o) + '</span>' + (o.comision_pagada_en ? ' <small style="color:var(--mut)">(' + fecha(o.comision_pagada_en) + ')</small>' : '') + '</div></div>' : '') +
         '<div class="kv"><small>Detalles del cliente</small><div>' + esc(o.detalles || '—') + '</div></div>' +
         '<div class="kv"><small>Notas</small><div>' + esc(o.notas || '—') + '</div></div>' +
         '<div class="kv"><small>Adelanto</small><div>' + (o.adelanto_cop ? pctFmt(o.adelanto_pct) + ' · ' + money(o.adelanto_cop) + ' · saldo ' + money(Math.max(0, (o.total_cop || 0) - o.adelanto_cop)) + (o.adelanto_enviado_en ? ' <small style="color:var(--mut)">(comprobante enviado ' + fecha(o.adelanto_enviado_en) + ')</small>' : '') : (o.adelanto_ok ? 'Recibido' : 'No registrado')) + '</div></div>' +
@@ -416,7 +515,9 @@
         (!o.activado_en ? '<button class="btn gold sm" data-act="activar" data-id="' + esc(o.id) + '" data-mitad="' + mitad + '">Activar trabajo (31 días)</button>' : '') +
         (o.activado_en && !o.entregado_en ? '<button class="btn ok sm" data-act="entregar" data-id="' + esc(o.id) + '">Marcar entregado</button><button class="btn ghost sm" data-act="desactivar" data-id="' + esc(o.id) + '">Desactivar</button>' : '') +
         (o.entregado_en ? '<button class="btn ghost sm" data-act="reabrir" data-id="' + esc(o.id) + '">Reabrir</button>' : '') +
-        (o.estado !== 'pagada' && o.estado !== 'cancelada' ? '<button class="btn gold sm" data-act="adelanto" data-id="' + esc(o.id) + '">' + (o.adelanto_cop ? 'Editar adelanto / reenviar comprobante' : 'Registrar adelanto y enviar comprobante') + '</button>' : '') +
+        (o.estado === 'pendiente' ? '<button class="btn gold sm" data-act="adelanto" data-id="' + esc(o.id) + '">' + (o.adelanto_cop ? 'Editar adelanto / reenviar comprobante' : 'Registrar adelanto y enviar comprobante') + '</button>' : '<span class="nochg" style="align-self:center">El adelanto se registra en pedidos «pendiente»</span>') +
+        (comEstado(o) === 'por pagar' ? '<button class="btn ok sm" data-act="com-pagar" data-id="' + esc(o.id) + '">Marcar comisión pagada</button>' : '') +
+        (comEstado(o) === 'pagada' ? '<button class="btn ghost sm" data-act="com-deshacer" data-id="' + esc(o.id) + '">Deshacer comisión pagada</button>' : '') +
         (!S.edit[o.id] ? '<button class="btn ghost sm" data-act="editar" data-id="' + esc(o.id) + '">Editar datos</button>' : '') +
         (o.estado !== 'pagada' ? '<button class="btn ok sm" data-estado="pagada" data-id="' + esc(o.id) + '">Marcar pagada (envía recibo)</button>' : '') +
         (o.estado !== 'pendiente' ? '<button class="btn ghost sm" data-estado="pendiente" data-id="' + esc(o.id) + '">Volver a pendiente</button>' : '') +
@@ -430,7 +531,7 @@
     if (fe && o.estado !== fe) return false;
     if (ft === 'prio' ? !o.prioridad : (ft && o.tipo !== ft)) return false;
     if (!q) return true;
-    return [o.referencia, o.cliente_nombre, o.cliente_email, o.cliente_telefono, o.detalles].join(' ').toLowerCase().indexOf(q) > -1;
+    return [o.referencia, o.cliente_nombre, o.cliente_email, o.cliente_telefono, o.detalles, o.cupon, o.influencer].join(' ').toLowerCase().indexOf(q) > -1;
   }
 
   function pedidos() {
@@ -448,21 +549,66 @@
 
   function servicios() {
     $('servs').innerHTML = S.servs.map(function (s) {
-      return '<form class="row3" data-serv="' + esc(s.id) + '"><div><b>' + esc(s.nombre) + '</b><br><small style="color:var(--mut)">' + esc(s.id) + '</small></div>' +
+      return '<form class="row3 serv" data-serv="' + esc(s.id) + '"><div><b>' + esc(s.nombre) + '</b><br><small style="color:var(--mut)">' + esc(s.id) + '</small></div>' +
         '<input type="number" min="0" name="precio" value="' + s.precio_cop + '" aria-label="Precio COP">' +
         '<label class="chk"><input type="checkbox" name="desde"' + (s.precio_desde ? ' checked' : '') + '> «Desde»</label>' +
         '<label class="chk"><input type="checkbox" name="activo"' + (s.activo ? ' checked' : '') + '> Activo</label>' +
-        '<button class="btn sm" type="submit">Guardar</button></form>';
+        '<span class="nochg">Sin cambios</span><button class="btn sm save" type="submit">Guardar</button></form>';
     }).join('') || '<div class="empty">Sin servicios.</div>';
   }
 
   function cupones() {
+    var t = comSum(S.orders);
+    $('com-stats').innerHTML = [['hot', t['por pagar'], 'Comisiones por pagar'], ['', t['por confirmar'], 'Por confirmar (pedido sin pagar)'], ['', t['pagada'], 'Comisiones ya pagadas']].map(function (x) { return '<div class="stat ' + (x[1] > 0 && x[0] ? 'hot' : '') + '"><b>' + money(x[1]) + '</b><small>' + x[2] + '</small></div>'; }).join('');
+    var nc = $('n-com'); nc.hidden = !(t['por pagar'] > 0); nc.textContent = money(t['por pagar']);
     $('cups').innerHTML = S.cups.map(function (c) {
-      return '<form class="row3" data-cup="' + esc(c.codigo) + '"><div><b>' + esc(c.codigo) + '</b><br><small style="color:var(--mut)">' + (c.tipo === 'porcentaje' ? c.valor + ' %' : money(c.valor)) + ' · usos ' + c.usos + (c.usos_max ? '/' + c.usos_max : '') + (c.vence_en ? ' · vence ' + fecha(c.vence_en) : '') + '</small></div>' +
-        '<span></span><label class="chk"><input type="checkbox" name="activo"' + (c.activo ? ' checked' : '') + '> Activo</label><span></span>' +
-        '<button class="btn sm" type="submit">Guardar</button></form>';
-    }).join('') || '<div class="empty">Sin cupones.</div>';
+      var mine = S.orders.filter(function (o) { return o.cupon === c.codigo; }), cs = comSum(mine);
+      var vencido = c.vence_en && new Date(c.vence_en) < new Date(), agotado = c.usos_max && c.usos >= c.usos_max;
+      return '<form class="crow' + (c.es_influencer ? ' is-inf' : '') + '" data-cup="' + esc(c.codigo) + '">' +
+        '<div class="top"><span class="code">' + esc(c.codigo) + '</span><span class="pill">' + descTxt(c) + ' de descuento</span>' +
+        (c.es_influencer ? '<span class="pill inf">Influencer: ' + esc(c.influencer_nombre || 'sin nombre') + '</span>' : '') +
+        (!c.activo ? '<span class="pill off">Apagado</span>' : '') + (vencido ? '<span class="pill off">Vencido</span>' : '') + (agotado ? '<span class="pill off">Sin usos</span>' : '') + '</div>' +
+        '<div class="stline"><span>Usos: ' + c.usos + (c.usos_max ? '/' + c.usos_max : '') + '</span><span>Pedidos: ' + mine.length + '</span>' + (c.vence_en ? '<span>Vence: ' + fecha(c.vence_en) + '</span>' : '') +
+        (c.es_influencer ? '<span>Comisión: ' + comTxt(c) + '</span>' : '') + '</div>' +
+        (c.es_influencer ? '<div class="stline"><span class="com-confirmar">Por confirmar: <b>' + money(cs['por confirmar']) + '</b></span><span class="com-por-pagar">Por pagar: <b>' + money(cs['por pagar']) + '</b></span><span class="com-pagada">Pagada: <b>' + money(cs['pagada']) + '</b></span></div>' + (c.influencer_contacto ? '<div class="stline"><span>Contacto: ' + esc(c.influencer_contacto) + '</span>' + (c.notas ? '<span>' + esc(c.notas) + '</span>' : '') + '</div>' : (c.notas ? '<div class="stline"><span>' + esc(c.notas) + '</span></div>' : '')) : '') +
+        '<div class="cgrid"><label><small>' + (c.tipo === 'porcentaje' ? 'Descuento (%)' : 'Descuento (COP)') + '</small><input name="valor" inputmode="decimal" value="' + esc(c.valor) + '"></label>' +
+        (c.es_influencer ? '<label><small>' + (c.comision_tipo === 'monto' ? 'Comisión (COP por pedido)' : 'Comisión (%)') + '</small><input name="cv" inputmode="decimal" value="' + esc(c.comision_valor) + '"></label>' : '') +
+        '<label class="chk" style="padding-bottom:.55rem"><input type="checkbox" name="activo"' + (c.activo ? ' checked' : '') + '> Activo</label>' +
+        '<div class="acts"><span class="nochg">Sin cambios</span><button class="btn sm save" type="submit">Guardar</button></div></div></form>';
+    }).join('') || '<div class="empty">Aún no hay códigos de descuento.</div>';
+
+    /* liquidación por influencer */
+    var by = {};
+    S.orders.forEach(function (o) {
+      var e = comEstado(o); if (!e || e === 'anulada') return;
+      var k = o.influencer || o.cupon; (by[k] = by[k] || { nombre: k, codigos: {}, ped: [], confirmar: 0, pagar: 0, pagada: 0 });
+      by[k].codigos[o.cupon] = 1; by[k].ped.push(o);
+      if (e === 'por confirmar') by[k].confirmar += o.comision_cop; else if (e === 'por pagar') by[k].pagar += o.comision_cop; else by[k].pagada += o.comision_cop;
+    });
+    var ks = Object.keys(by).sort(function (a, b) { return by[b].pagar - by[a].pagar; });
+    $('infs').innerHTML = ks.map(function (k) {
+      var g = by[k], det = g.ped.map(function (o) { var e = comEstado(o); return '<tr><td>' + esc(o.referencia) + '</td><td>' + esc(o.cupon) + '</td><td class="n">' + money(o.total_cop) + '</td><td class="n">' + money(o.comision_cop) + '</td><td><span class="com-' + e.replace(' ', '-') + '">' + e + '</span></td></tr>'; }).join('');
+      return '<div><div class="irow"><div><b>' + esc(g.nombre) + '</b><small>Código(s): ' + esc(Object.keys(g.codigos).join(', ')) + '</small></div>' +
+        '<div><small>Por confirmar</small><b class="com-confirmar">' + money(g.confirmar) + '</b></div><div><small>Por pagar</small><b class="com-por-pagar">' + money(g.pagar) + '</b></div><div><small>Pagada</small><b class="com-pagada">' + money(g.pagada) + '</b></div>' +
+        '<div>' + (g.pagar > 0 ? '<button class="btn ok sm" data-liq="' + esc(k) + '">Marcar ' + money(g.pagar) + ' como pagado</button>' : '') + '</div></div>' +
+        '<details class="idet"><summary>Ver pedidos (' + g.ped.length + ')</summary><table><thead><tr><th>Pedido</th><th>Código</th><th class="n">Pagó el cliente</th><th class="n">Comisión</th><th>Estado</th></tr></thead><tbody>' + det + '</tbody></table></details></div>';
+    }).join('') || '<div class="empty">Cuando alguien compre con un código de influencer, su comisión aparece aquí.</div>';
   }
+
+  function cupPreview() {
+    var tipo = $('c-tipo').value, v = num($('c-val').value), base = 100000, txt = '';
+    $('c-val-l').textContent = tipo === 'porcentaje' ? 'Descuento (%)' : 'Descuento (COP)';
+    var ct = $('c-ct').value; $('c-cv-l').textContent = ct === 'porcentaje' ? 'Comisión (%)' : 'Comisión (COP por pedido)';
+    if (v > 0) {
+      var d = tipo === 'porcentaje' ? Math.round(base * Math.min(v, 99.99) / 100) : Math.min(v, base), tot = base - d;
+      txt = 'Ejemplo: un pedido de <b>' + money(base) + '</b> con este código queda en <b>' + money(tot) + '</b> (descuento ' + money(d) + ').';
+      if ($('c-inf').checked) { var cv = num($('c-cv').value); if (cv > 0) { var cm = ct === 'porcentaje' ? Math.round(tot * cv / 100) : Math.min(cv, tot); txt += ' Comisión del influencer: <b>' + money(cm) + '</b>.'; } }
+    }
+    $('c-prev').innerHTML = txt;
+    $('cup-new').classList.toggle('is-inf', $('c-inf').checked);
+  }
+  ['c-tipo', 'c-val', 'c-inf', 'c-ct', 'c-cv'].forEach(function (id) { $(id).addEventListener('input', cupPreview); $(id).addEventListener('change', cupPreview); });
+  cupPreview();
 
   /* ---------- Adelanto: comprobante al cliente ---------- */
   function pctFmt(p) { return (Math.round((Number(p) || 0) * 100) / 100).toString().replace('.', ',') + ' %'; }
@@ -522,6 +668,7 @@
     var a = e.target.closest('[data-act]');
     if (a) {
       var id = a.dataset.id, o = S.orders.filter(function (x) { return x.id === id; })[0], act = a.dataset.act;
+      if (act === 'com-pagar' || act === 'com-deshacer') { return patchOrden(id, { comision_pagada_en: act === 'com-pagar' ? new Date().toISOString() : null }, act === 'com-pagar' ? 'Comisión marcada como pagada' : 'Comisión vuelve a «por pagar»'); }
       if (act === 'activar') {
         if (!confirm('¿Activar el trabajo ' + o.referencia + '?\n\nConfirma que YA recibiste el adelanto del 50 % (' + money(a.dataset.mitad) + ' COP). Desde hoy corren los 31 días: si no se entrega a tiempo, es gratis.')) return;
         return patchOrden(id, { activado_en: new Date().toISOString(), adelanto_ok: true, entregado_en: null }, 'Trabajo activado: ya corren los 31 días');
@@ -597,19 +744,46 @@
     if (!isFinite(n) || n < 0 || n > 50) return toast('Escribe un número entre 0 y 50.', true);
     api('PATCH', 'ajustes?clave=eq.testimonios', { valor: String(n), actualizado_en: new Date().toISOString() }).then(function (rows) {
       if (!rows || !rows.length) throw new Error('No se pudo guardar. ¿Corriste panel-v4.sql en Supabase?');
-      toast('Testimonios: ' + n + '/50. Tu web lo mostrará al recargar.'); return loadAll();
+      toast('Testimonios: ' + n + '/50. Tu web lo mostrará al recargar.'); $('testi-form').classList.remove('dirty'); return loadAll();
     }).catch(function (er) { toast(er.message, true); });
   });
   $('cups').addEventListener('submit', function (e) {
-    e.preventDefault(); var f = e.target, cod = f.dataset.cup;
-    api('PATCH', 'cupones?codigo=eq.' + encodeURIComponent(cod), { activo: f.activo.checked })
-      .then(function () { toast('Cupón guardado'); loadAll(); }).catch(function (er) { toast(er.message, true); });
+    e.preventDefault(); var f = e.target, cod = f.dataset.cup, c = S.cups.filter(function (x) { return x.codigo === cod; })[0] || {};
+    var v = num(f.valor.value);
+    if (!(v > 0) || (c.tipo === 'porcentaje' && v > 99.99)) return toast(c.tipo === 'porcentaje' ? 'El descuento debe estar entre 0,01 y 99,99 %.' : 'Escribe un descuento mayor a 0.', true);
+    var body = { activo: f.activo.checked, valor: v };
+    if (f.elements.cv) { var cv = num(f.cv.value); if (!(cv >= 0) || (c.comision_tipo === 'porcentaje' && cv > 100)) return toast('Revisa la comisión.', true); body.comision_valor = cv; }
+    api('PATCH', 'cupones?codigo=eq.' + encodeURIComponent(cod), body)
+      .then(function () { toast('Código guardado'); loadAll(); }).catch(function (er) { toast(er.message, true); });
   });
   $('cup-new').addEventListener('submit', function (e) {
     e.preventDefault();
-    var body = { codigo: $('c-cod').value.trim().toUpperCase(), tipo: $('c-tipo').value, valor: parseFloat($('c-val').value) };
-    if ($('c-max').value) body.usos_max = parseInt($('c-max').value, 10);
-    api('POST', 'cupones', body).then(function () { toast('Cupón creado'); e.target.reset(); loadAll(); }).catch(function (er) { toast(er.message, true); });
+    var cod = $('c-cod').value.trim().toUpperCase().replace(/\s+/g, ''), tipo = $('c-tipo').value, v = num($('c-val').value);
+    if (!/^[A-Z0-9_-]{3,30}$/.test(cod)) return toast('El código lleva 3 a 30 letras o números, sin espacios ni tildes.', true);
+    if (!(v > 0) || (tipo === 'porcentaje' && v > 99.99)) return toast(tipo === 'porcentaje' ? 'El descuento debe estar entre 0,01 y 99,99 %.' : 'Escribe un descuento mayor a 0.', true);
+    var body = { codigo: cod, tipo: tipo, valor: v, es_influencer: $('c-inf').checked };
+    var mx = parseInt($('c-max').value, 10); if (mx > 0) body.usos_max = mx;
+    if ($('c-vence').value) body.vence_en = new Date($('c-vence').value + 'T23:59:59').toISOString();
+    if (body.es_influencer) {
+      var nom = $('c-inf-n').value.trim(), cv = num($('c-cv').value), ct = $('c-ct').value;
+      if (!nom) return toast('Escribe el nombre del influencer.', true);
+      if (!(cv >= 0) || (ct === 'porcentaje' && cv > 100)) return toast('Escribe la comisión del influencer (si no le pagas, pon 0).', true);
+      body.influencer_nombre = nom; body.influencer_contacto = $('c-inf-c').value.trim() || null; body.comision_tipo = ct; body.comision_valor = cv; body.notas = $('c-notas').value.trim() || null;
+    }
+    var btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    api('POST', 'cupones', body).then(function () { toast('Código creado: ' + cod + '. Ya funciona en el carrito.'); e.target.reset(); cupPreview(); return loadAll(); })
+      .catch(function (er) { toast(/duplicate|unique|23505/i.test(er.message) ? 'Ese código ya existe.' : /column|schema/i.test(er.message) ? 'Falta correr panel-v5.sql en Supabase.' : er.message, true); })
+      .then(function () { btn.disabled = false; });
+  });
+  /* liquidar comisiones de un influencer */
+  $('infs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-liq]'); if (!b) return;
+    var k = b.dataset.liq, ids = S.orders.filter(function (o) { return (o.influencer || o.cupon) === k && comEstado(o) === 'por pagar'; }).map(function (o) { return o.id; });
+    var tot = S.orders.filter(function (o) { return ids.indexOf(o.id) > -1; }).reduce(function (a, o) { return a + o.comision_cop; }, 0);
+    if (!ids.length || !confirm('¿Ya le pagaste ' + money(tot) + ' a ' + k + '? Se marcarán ' + ids.length + ' comisión(es) como pagadas.')) return;
+    b.disabled = true;
+    api('PATCH', 'ordenes?id=in.(' + ids.map(encodeURIComponent).join(',') + ')', { comision_pagada_en: new Date().toISOString() })
+      .then(function () { toast('Comisiones marcadas como pagadas'); return loadAll(); }).catch(function (er) { b.disabled = false; toast(er.message, true); });
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
@@ -653,6 +827,24 @@
     toast(autoOn ? 'Se actualizará solo cada 30 segundos' : 'Actualización automática apagada');
     if (autoOn) loadAll(true);
   });
+  /* Modo día / noche */
+  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  function paintTheme() { var light = document.documentElement.getAttribute('data-theme') === 'light'; $('theme').innerHTML = light ? MOON : SUN; $('theme').title = light ? 'Cambiar a modo noche' : 'Cambiar a modo día'; }
+  $('theme').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next); try { localStorage.setItem('asf_theme', next); } catch (e) {} paintTheme();
+  });
+  paintTheme();
+
+  /* Copiar enlace de la reunión */
+  var MEETING_URL = 'https://calendar.app.google/687j8kULnJnHbYg28';
+  $('meet').addEventListener('click', function () {
+    function ok() { toast('Enlace de reunión copiado. Pégalo en el chat del cliente.'); }
+    function fallback() { var t = document.createElement('textarea'); t.value = MEETING_URL; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); var good = false; try { good = document.execCommand('copy'); } catch (e) {} document.body.removeChild(t); good ? ok() : toast('No se pudo copiar. El enlace es: ' + MEETING_URL, true); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MEETING_URL).then(ok, fallback); else fallback();
+  });
+
   loadSess();
   if (S.sess) start(); else show(false);
 })();
